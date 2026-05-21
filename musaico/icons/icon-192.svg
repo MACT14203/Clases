@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="40%" stop-color="#facc15"/>
+      <stop offset="75%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="40" fill="#0f172a"/>
+  <rect x="20" y="56" width="152" height="80" rx="40" fill="url(#g)"/>
+  <text x="96" y="108" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="44" fill="#0f172a">MU</text>
+</svg>

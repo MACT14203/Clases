@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es-PR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Musaico" />
+  <title>Musaico · Gestión de Clases</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.svg" />
+  <link rel="icon" href="./icons/icon-192.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js" defer></script>
+</head>
+<body>
+
+<!-- ============ TOP BAR ============ -->
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="logo">
+      <span class="logo-mark">MU</span>
+    </div>
+    <div class="topbar-titles">
+      <h1>Musaico</h1>
+      <p id="topbar-month-label">—</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="icon-btn" id="btn-prev-month" aria-label="Mes anterior">‹</button>
+    <button class="icon-btn" id="btn-next-month" aria-label="Mes siguiente">›</button>
+    <button class="icon-btn" id="btn-settings" aria-label="Ajustes">⚙</button>
+  </div>
+</header>
+
+<!-- ============ MAIN ============ -->
+<main id="main-content">
+
+  <!-- ============ DASHBOARD VIEW ============ -->
+  <section class="view active" data-view="dashboard">
+    <div class="hero">
+      <p class="kicker">Resumen del mes</p>
+      <h2 id="dash-month-name">—</h2>
+
+      <div class="progress-card">
+        <div class="progress-header">
+          <span>Pagos del mes</span>
+          <span id="dash-pay-percent">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="dash-pay-fill"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="dash-pay-counts">0 de 0 pagados</span>
+          <span id="dash-pay-pending">$0 pendiente</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <p class="kpi-label">Estudiantes activos</p>
+        <p class="kpi-value" id="kpi-students">0</p>
+      </div>
+      <div class="kpi">
+        <p class="kpi-label">Clases ofrecidas</p>
+        <p class="kpi-value" id="kpi-classes-done">0</p>
+      </div>
+      <div class="kpi">
+        <p class="kpi-label">Reposiciones pend.</p>
+        <p class="kpi-value" id="kpi-reps-pending">0</p>
+      </div>
+      <div class="kpi">
+        <p class="kpi-label">Total cobrado</p>
+        <p class="kpi-value" id="kpi-collected">$0</p>
+      </div>
+      <div class="kpi">
+        <p class="kpi-label">Pendiente cobrar</p>
+        <p class="kpi-value" id="kpi-pending">$0</p>
+      </div>
+      <div class="kpi">
+        <p class="kpi-label">Ganancia neta est.</p>
+        <p class="kpi-value" id="kpi-net">$0</p>
+      </div>
+    </div>
+
+    <div class="card alerts-card">
+      <h3>⚠ Alertas de cobro</h3>
+      <ul id="dash-alerts-list" class="alerts-list">
+        <li class="alerts-empty">Sin alertas</li>
+      </ul>
+    </div>
+
+    <div class="card actions-card">
+      <h3>Acciones rápidas</h3>
+      <div class="actions-grid">
+        <button class="action-btn" data-action="generate-month">📅 Generar clases del mes</button>
+        <button class="action-btn" data-action="download-pdf">📄 Descargar PDF</button>
+        <button class="action-btn" data-action="download-csv">📊 Descargar CSV</button>
+        <button class="action-btn" data-action="send-email">📧 Enviar resumen</button>
+        <button class="action-btn" data-action="close-month">🔒 Cerrar mes</button>
+        <button class="action-btn" data-action="backup">💾 Backup</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STUDENTS VIEW ============ -->
+  <section class="view" data-view="students">
+    <div class="view-header">
+      <h2>Estudiantes</h2>
+      <div class="view-header-actions">
+        <select id="filter-teacher" class="select-mini">
+          <option value="">Todos los maestros</option>
+        </select>
+        <button class="btn-primary" id="btn-add-student">+ Estudiante</button>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><span class="dot" style="background:#facc15"></span> Por ofrecer</span>
+      <span class="legend-item"><span class="dot" style="background:#22c55e"></span> Completada</span>
+      <span class="legend-item"><span class="dot" style="background:#dc2626"></span> Cancelada maestro</span>
+      <span class="legend-item"><span class="dot" style="background:#f97316"></span> Estudiante (con aviso)</span>
+      <span class="legend-item"><span class="dot" style="background:#7c2d12"></span> Estudiante (sin aviso)</span>
+      <span class="legend-item"><span class="dot" style="background:#64748b"></span> Por acuerdo</span>
+      <span class="legend-item"><span class="dot" style="background:#a855f7"></span> Reposición pend.</span>
+      <span class="legend-item"><span class="dot" style="background:#3b82f6"></span> Reposición lista</span>
+    </div>
+
+    <div id="students-list" class="students-list">
+      <div class="empty">Aún no hay estudiantes. Toca <strong>+ Estudiante</strong> para comenzar.</div>
+    </div>
+  </section>
+
+  <!-- ============ PAYMENTS VIEW ============ -->
+  <section class="view" data-view="payments">
+    <div class="view-header">
+      <h2>Pagos del mes</h2>
+      <div class="view-header-actions">
+        <select id="filter-pay-status" class="select-mini">
+          <option value="all">Todos los estados</option>
+          <option value="paid">Pagados</option>
+          <option value="partial">Parciales</option>
+          <option value="pending">Pendientes</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="payments-list" class="payments-list"></div>
+  </section>
+
+  <!-- ============ TEACHERS VIEW ============ -->
+  <section class="view" data-view="teachers">
+    <div class="view-header">
+      <h2>Maestros</h2>
+      <button class="btn-primary" id="btn-add-teacher">+ Maestro</button>
+    </div>
+
+    <div id="teachers-list" class="teachers-list">
+      <div class="empty">Sin maestros registrados.</div>
+    </div>
+
+    <div class="card" id="teacher-earnings-card" style="margin-top:24px">
+      <h3>Resumen de ganancias del mes</h3>
+      <div id="teacher-earnings-body"></div>
+    </div>
+  </section>
+
+  <!-- ============ REPORTS VIEW ============ -->
+  <section class="view" data-view="reports">
+    <div class="view-header">
+      <h2>Reportes</h2>
+    </div>
+
+    <div class="card">
+      <h3>Reporte mensual</h3>
+      <p class="muted">Incluye resumen, registro por estudiante, detalle de clases, pagos y resumen contributivo del mes activo.</p>
+      <div class="actions-row">
+        <button class="btn-primary" data-action="download-pdf">📄 PDF</button>
+        <button class="btn-secondary" data-action="download-csv">📊 CSV</button>
+        <button class="btn-secondary" data-action="send-email">📧 Email</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Reporte anual / planillas</h3>
+      <p class="muted">Resumen año-corrido para contribuciones. Selecciona el año y descarga.</p>
+      <div class="form-row">
+        <label>Año
+          <select id="annual-year-select"></select>
+        </label>
+      </div>
+      <div class="actions-row">
+        <button class="btn-primary" data-action="download-annual-pdf">📄 PDF anual</button>
+        <button class="btn-secondary" data-action="download-annual-csv">📊 CSV anual</button>
+      </div>
+      <div id="annual-preview" class="annual-preview"></div>
+    </div>
+
+    <div class="card">
+      <h3>Recibos</h3>
+      <p class="muted">Los recibos se generan automáticamente al marcar un pago. Consulta los recientes aquí.</p>
+      <div id="receipts-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ HISTORY VIEW ============ -->
+  <section class="view" data-view="history">
+    <div class="view-header">
+      <h2>Historial de cambios</h2>
+      <button class="btn-secondary" id="btn-clear-history">Limpiar</button>
+    </div>
+    <div id="history-list" class="history-list">
+      <div class="empty">Sin movimientos registrados.</div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ BOTTOM NAV ============ -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-target="dashboard"><span>◆</span><label>Inicio</label></button>
+  <button class="nav-btn" data-target="students"><span>♪</span><label>Estudiantes</label></button>
+  <button class="nav-btn" data-target="payments"><span>$</span><label>Pagos</label></button>
+  <button class="nav-btn" data-target="teachers"><span>◉</span><label>Maestros</label></button>
+  <button class="nav-btn" data-target="reports"><span>≡</span><label>Reportes</label></button>
+</nav>
+
+<!-- ============ MODALS ============ -->
+
+<!-- Student modal -->
+<div class="modal" id="modal-student" role="dialog">
+  <div class="modal-card">
+    <header class="modal-header">
+      <h3 id="modal-student-title">Añadir estudiante</h3>
+      <button class="icon-btn" data-close-modal>×</button>
+    </header>
+    <div class="modal-body">
+      <form id="form-student">
+        <input type="hidden" name="id" />
+        <div class="form-grid">
+          <label>Nombre<input name="name" required /></label>
+          <label>Edad<input name="age" type="number" min="0" /></label>
+          <label>Instrumento
+            <select name="instrument">
+              <option>Guitarra acústica</option><option>Guitarra eléctrica</option>
+              <option>Bajo</option><option>Ukulele</option><option>Teclado</option>
+              <option>Sonido Digital</option><option>Teoría</option><option>Otro</option>
+            </select>
+          </label>
+          <label>Modalidad
+            <select name="modality"><option>Presencial</option><option>Zoom</option></select>
+          </label>
+          <label>Día de clase
+            <select name="classDay" required>
+              <option value="1">Lunes</option><option value="2">Martes</option>
+              <option value="3">Miércoles</option><option value="4">Jueves</option>
+              <option value="5">Viernes</option><option value="6">Sábado</option>
+              <option value="0">Domingo</option>
+            </select>
+          </label>
+          <label>Hora de inicio<input name="classTime" type="time" /></label>
+          <label>Frecuencia
+            <select name="frequency">
+              <option value="1">1 clase semanal</option>
+              <option value="2">2 clases semanales</option>
+              <option value="3">3 clases semanales</option>
+            </select>
+          </label>
+          <label>Maestro asignado
+            <select name="teacherId" required></select>
+          </label>
+          <label>Mensualidad ($)<input name="monthlyFee" type="number" step="0.01" value="150" /></label>
+          <label>Estado
+            <select name="status">
+              <option value="active">Activo</option>
+              <option value="paused">Pausa</option>
+              <option value="inactive">Inactivo</option>
+            </select>
+          </label>
+          <label>Categoría
+            <select name="tag">
+              <option value="regular">Regular</option>
+              <option value="prueba">Prueba</option>
+              <option value="becado">Becado</option>
+              <option value="hermano">Hermano (descuento)</option>
+              <option value="doble">Doble clase</option>
+            </select>
+          </label>
+          <label>Fecha de inicio<input name="startDate" type="date" /></label>
+          <label class="span-2">Padre / encargado<input name="parent" /></label>
+          <label>Teléfono encargado<input name="parentPhone" type="tel" /></label>
+          <label>Email encargado<input name="parentEmail" type="email" /></label>
+          <label class="span-2">Comentarios<textarea name="comments" rows="2"></textarea></label>
+        </div>
+        <footer class="modal-footer">
+          <button type="button" class="btn-secondary" id="btn-delete-student" style="display:none">Eliminar</button>
+          <button type="button" class="btn-secondary" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Teacher modal -->
+<div class="modal" id="modal-teacher" role="dialog">
+  <div class="modal-card">
+    <header class="modal-header">
+      <h3 id="modal-teacher-title">Añadir maestro</h3>
+      <button class="icon-btn" data-close-modal>×</button>
+    </header>
+    <div class="modal-body">
+      <form id="form-teacher">
+        <input type="hidden" name="id" />
+        <div class="form-grid">
+          <label>Nombre<input name="name" required /></label>
+          <label>Color
+            <input name="color" type="color" value="#0ea5e9" />
+          </label>
+          <label>Email<input name="email" type="email" /></label>
+          <label>Teléfono<input name="phone" type="tel" /></label>
+          <label>% para descuento administrativo<input name="cutPercentage" type="number" min="0" max="100" step="0.1" value="30" /></label>
+          <label>Propósito del descuento<input name="cutPurpose" value="Pago de local" /></label>
+          <label>Método de pago preferido
+            <select name="paymentMethod">
+              <option>ATH Móvil</option><option>Efectivo</option>
+              <option>Cheque</option><option>Transferencia</option><option>PayPal</option>
+            </select>
+          </label>
+          <label class="span-2">Notas internas<textarea name="notes" rows="2"></textarea></label>
+        </div>
+        <footer class="modal-footer">
+          <button type="button" class="btn-secondary" id="btn-delete-teacher" style="display:none">Eliminar</button>
+          <button type="button" class="btn-secondary" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Class detail modal -->
+<div class="modal" id="modal-class" role="dialog">
+  <div class="modal-card">
+    <header class="modal-header">
+      <h3 id="modal-class-title">Detalle de clase</h3>
+      <button class="icon-btn" data-close-modal>×</button>
+    </header>
+    <div class="modal-body">
+      <form id="form-class">
+        <input type="hidden" name="id" />
+        <div class="class-summary" id="class-summary"></div>
+
+        <div class="form-grid">
+          <label class="span-2">Estatus
+            <select name="status">
+              <option value="pending">Por ofrecer</option>
+              <option value="completed">Completada</option>
+              <option value="cancelled_teacher">Cancelada por maestro</option>
+              <option value="cancelled_student_notice">Cancelada por estudiante (con aviso ≥24h)</option>
+              <option value="cancelled_student_nonotice">Cancelada por estudiante (sin aviso)</option>
+              <option value="cancelled_agreement">Cancelada por acuerdo</option>
+              <option value="reposition_pending">Reposición pendiente</option>
+              <option value="reposition_completed">Reposición completada</option>
+              <option value="holiday">Feriado / no aplica</option>
+            </select>
+          </label>
+
+          <div class="conditional" data-show-when="reposition_pending" style="grid-column:1/-1">
+            <div class="form-grid-inner">
+              <label>Fecha tentativa de reposición<input name="repositionScheduledDate" type="date" /></label>
+              <label>Maestro que repondrá<select name="repositionTeacherId"></select></label>
+            </div>
+          </div>
+
+          <div class="conditional" data-show-when="reposition_completed" style="grid-column:1/-1">
+            <div class="form-grid-inner">
+              <label>Fecha en que se repuso<input name="repositionDate" type="date" /></label>
+              <label>Maestro que repuso<select name="repositionTeacherIdDone"></select></label>
+              <label class="span-2">Esta reposición corresponde a la clase del<input name="originalDateRef" type="date" /></label>
+            </div>
+          </div>
+
+          <label class="span-2">Anotación pedagógica (visible al padre)<textarea name="note" rows="2"></textarea></label>
+          <label class="span-2">Nota privada (solo administración)<textarea name="privateNote" rows="2"></textarea></label>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Payment modal -->
+<div class="modal" id="modal-payment" role="dialog">
+  <div class="modal-card">
+    <header class="modal-header">
+      <h3 id="modal-payment-title">Registrar pago</h3>
+      <button class="icon-btn" data-close-modal>×</button>
+    </header>
+    <div class="modal-body">
+      <form id="form-payment">
+        <input type="hidden" name="id" />
+        <input type="hidden" name="studentId" />
+        <input type="hidden" name="month" />
+
+        <div class="payment-summary" id="payment-summary"></div>
+
+        <div class="form-grid">
+          <label>Cantidad pagada ($)<input name="amount" type="number" step="0.01" required /></label>
+          <label>Fecha de pago<input name="paidDate" type="date" required /></label>
+          <label>Método
+            <select name="method">
+              <option>ATH Móvil</option><option>Efectivo</option>
+              <option>Cheque</option><option>Transferencia</option><option>PayPal</option>
+            </select>
+          </label>
+          <label>Estado
+            <select name="status">
+              <option value="paid">Pagado</option>
+              <option value="partial">Parcial</option>
+              <option value="pending">Pendiente</option>
+            </select>
+          </label>
+          <label class="span-2">Nota<textarea name="note" rows="2"></textarea></label>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" class="btn-secondary" id="btn-delete-payment" style="display:none">Borrar registro</button>
+          <button type="button" class="btn-secondary" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal" id="modal-settings" role="dialog">
+  <div class="modal-card large">
+    <header class="modal-header">
+      <h3>Ajustes</h3>
+      <button class="icon-btn" data-close-modal>×</button>
+    </header>
+    <div class="modal-body">
+      <form id="form-settings">
+        <h4>Pagos</h4>
+        <div class="form-grid">
+          <label>Mensualidad por defecto ($)<input name="defaultMonthlyFee" type="number" step="0.01" value="150" /></label>
+          <label>Matrícula ($)<input name="matriculaFee" type="number" step="0.01" value="35" /></label>
+          <label>Valor simbólico por clase ($)<input name="defaultPerClassValue" type="number" step="0.01" value="35" /></label>
+          <label>Horas de aviso para reposición<input name="cancelDeadlineHours" type="number" value="24" /></label>
+        </div>
+
+        <h4>Maestro administrador / dueño</h4>
+        <div class="form-grid">
+          <label>Nombre<input name="ownerName" /></label>
+          <label>Email administrador<input name="adminEmail" type="email" /></label>
+          <label>Email contable (CC)<input name="ccEmail" type="email" /></label>
+        </div>
+
+        <h4>Contribución</h4>
+        <div class="form-grid">
+          <label>% sugerido a separar para contribuciones<input name="contributionSuggestedPercent" type="number" min="0" max="100" value="20" /></label>
+        </div>
+        <p class="muted small">Este cálculo es solo una referencia administrativa para separar dinero. No sustituye la orientación de un contador.</p>
+
+        <h4>Seguridad</h4>
+        <div class="form-grid">
+          <label>PIN administrador (4+ caracteres)<input name="appPassword" type="text" placeholder="••••" /></label>
+        </div>
+
+        <h4>Feriados / días sin clase</h4>
+        <div id="holidays-editor"></div>
+        <div class="actions-row">
+          <button type="button" class="btn-secondary" id="btn-add-holiday">+ Añadir feriado</button>
+        </div>
+
+        <h4>Mantenimiento</h4>
+        <div class="actions-row wrap">
+          <button type="button" class="btn-secondary" id="btn-export-json">⬇ Exportar backup</button>
+          <button type="button" class="btn-secondary" id="btn-import-json">⬆ Importar backup</button>
+          <button type="button" class="btn-secondary" id="btn-view-history">📜 Ver historial</button>
+          <button type="button" class="btn-danger" id="btn-reset-all">🗑 Borrar todo</button>
+        </div>
+        <input type="file" id="import-file-input" accept="application/json" style="display:none" />
+
+        <footer class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal>Cerrar</button>
+          <button type="submit" class="btn-primary">Guardar ajustes</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm modal -->
+<div class="modal" id="modal-confirm" role="dialog">
+  <div class="modal-card small">
+    <header class="modal-header">
+      <h3 id="confirm-title">Confirmar</h3>
+      <button class="icon-btn" data-close-modal>×</button>
+    </header>
+    <div class="modal-body">
+      <p id="confirm-message"></p>
+      <div id="confirm-password-wrap" style="display:none">
+        <label>Contraseña<input type="password" id="confirm-password" /></label>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn-secondary" data-close-modal>Cancelar</button>
+        <button type="button" class="btn-danger" id="confirm-ok">Confirmar</button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script src="./app.js" defer></script>
+</body>
+</html>
